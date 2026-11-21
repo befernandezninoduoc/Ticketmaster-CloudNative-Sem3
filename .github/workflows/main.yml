@@ -54,14 +54,14 @@ jobs:
           ssh -i ~/.ssh/id_rsa -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null ${{ secrets.USER_SERVER }}@${{ secrets.EC2_HOST }} << 'EOF'
             # Autenticar en DockerHub desde EC2
             echo ${{ secrets.DOCKERHUB_TOKEN }} | docker login -u ${{ secrets.DOCKERHUB_USERNAME }} --password-stdin
-            
+
             # Descargar la última versión de la imagen
             docker pull ${{ secrets.DOCKERHUB_USERNAME }}/ms-ticketmaster:latest
-            
+
             # Parar y eliminar contenedor previo
             docker stop ms-ticketmaster || true && docker rm ms-ticketmaster || true
-            
-            # Iniciar el contenedor mapeando el puerto, EFS y las credenciales de Oracle/AWS
+
+            # Iniciar el contenedor mapeando el puerto, EFS y las credenciales de Oracle/AWS/Azure
             docker run -d \
               --restart unless-stopped \
               --name ms-ticketmaster \
@@ -73,6 +73,7 @@ jobs:
               -e AWS_SECRET_ACCESS_KEY=${{ secrets.AWS_SECRET_ACCESS_KEY }} \
               -e AWS_SESSION_TOKEN=${{ secrets.AWS_SESSION_TOKEN }} \
               -e AWS_REGION=us-east-1 \
+              -e AZURE_ISSUER_URI="${{ secrets.AZURE_ISSUER_URI }}" \
               -v /home/ec2-user/efs:/app/efs \
               ${{ secrets.DOCKERHUB_USERNAME }}/ms-ticketmaster:latest
           EOF
