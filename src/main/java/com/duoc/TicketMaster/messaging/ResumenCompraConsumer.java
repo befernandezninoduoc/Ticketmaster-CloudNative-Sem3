@@ -17,6 +17,13 @@ public class ResumenCompraConsumer {
 
     @RabbitListener(queues = "${app.rabbitmq.queue}")
     public void consumirResumenCompra(ResumenCompraMessage msg) {
+        try {
+            Thread.sleep(10000);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return;
+        }
+
         ResumenCompraMq resumenMq = new ResumenCompraMq();
         resumenMq.setCodigoBoleta(msg.getCodigoBoleta());
         resumenMq.setEvento(msg.getEvento());
